@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="description" content="Rizchess — catur online: Menteri diganti Amazon. Ranked, Casual, Latihan vs AI, dan Privat Server.">
+<title>Rizchess</title>
+<link rel="icon" href="assets/logo/favicon_64.png">
+<link rel="apple-touch-icon" href="assets/logo/icon_512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="assets/b/board.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<!-- ====================== MENU UTAMA ====================== -->
+<section id="s-menu" class="screen active bg-menu">
+  <header class="top">
+    <button id="chip-player" class="player-chip" data-go="profile" aria-label="Profil">
+      <img id="mp-avatar" alt="" width="40" height="40"><span><b id="mp-name">Pemain</b><small id="mp-elo">ELO 1200</small></span>
+    </button>
+    <span id="net-pill" class="net-pill" title="Status server"><i></i><span>Offline</span></span>
+  </header>
+  <div class="hero">
+    <div class="hero-kings" aria-hidden="true"><img src="assets/p/bk.webp" alt=""><img src="assets/p/wk.webp" alt=""></div>
+    <h1 class="brand"><span class="riz">RIZ</span><span class="ch">CHESS</span></h1>
+    <p class="tag">Strategi · Evolusi · Kemenangan</p>
+  </div>
+  <button id="resume-card" class="resume hidden" type="button">
+    <span class="dot"></span><span class="txt"><b>Pertandingan berlangsung</b><small id="resume-sub">Ketuk untuk melanjutkan</small></span>
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="modes">
+    <button class="mode featured" data-mode="ranked"><img src="assets/i/icon_ranked.svg" alt=""><span><b>Ranked</b><small>Matchmaking 1v1 + ELO</small></span></button>
+    <button class="mode" data-mode="casual"><img src="assets/i/icon_casual.svg" alt=""><span><b>Casual</b><small>1v1 tanpa rating</small></span></button>
+    <button class="mode" data-mode="practice"><img src="assets/i/icon_latihan.svg" alt=""><span><b>Latihan</b><small>Lawan AI · 4 level</small></span></button>
+    <button class="mode wide" data-mode="private"><img src="assets/i/icon_privat_server.svg" alt=""><span><b>Privat Server</b><small>Room &amp; kode undangan</small></span></button>
+  </div>
+  <nav class="dock">
+    <button data-go="leader"><img src="assets/i/icon_leaderboard.svg" alt=""><span>Leaderboard</span></button>
+    <button data-go="profile"><img src="assets/i/icon_profil.svg" alt=""><span>Profil</span></button>
+    <button data-go="rules"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16zM4 21.5A2.5 2.5 0 0 1 6.5 19H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Aturan</span></button>
+    <button data-go="settings"><img src="assets/i/icon_pengaturan.svg" alt=""><span>Pengaturan</span></button>
+  </nav>
+</section>
+
+<!-- ====================== SETUP MODE ====================== -->
+<section id="s-setup" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="setup-title">Mode</h2><span class="sp"></span></header>
+  <div class="panel scroll">
+    <p id="setup-desc" class="lead"></p>
+    <div id="setup-ai" class="group hidden">
+      <label>Tingkat kesulitan</label>
+      <div class="seg" id="ai-levels">
+        <button data-v="1"><b>Pemula</b><small>Sering salah</small></button>
+        <button data-v="2"><b>Menengah</b><small>Taktik dasar</small></button>
+        <button data-v="3"><b>Sulit</b><small>Berpikir dalam</small></button>
+        <button data-v="4"><b>Master</b><small>Terkuat</small></button>
+      </div>
+      <label>Warna kamu</label>
+      <div class="seg three" id="ai-color">
+        <button data-v="w"><img src="assets/p/wk.webp" alt=""><span>Putih</span></button>
+        <button data-v="r"><span class="rnd">?</span><span>Acak</span></button>
+        <button data-v="b"><img src="assets/p/bk.webp" alt=""><span>Hitam</span></button>
+      </div>
+    </div>
+    <div class="group" id="setup-time">
+      <label>Waktu tiap pemain</label>
+      <div class="tcards" id="tc-list"></div>
+      <p class="tc-help" id="tc-help"></p>
+    </div>
+    <button id="btn-setup-go" class="btn gold big">Mulai</button>
+    <p id="setup-note" class="note"></p>
+  </div>
+</section>
+
+<!-- ====================== MATCHMAKING ====================== -->
+<section id="s-search" class="screen bg-lobby">
+  <header class="bar"><span class="sp"></span><h2 id="search-title">Mencari lawan</h2><span class="sp"></span></header>
+  <div class="center">
+    <div id="loading-fx" class="loading-fx"></div>
+    <p class="big" id="search-text">Mencari lawan…</p>
+    <p class="lead" id="search-sub">00:00</p>
+    <div class="vs-mini"><img id="se-avatar" alt=""><b id="se-name"></b><small id="se-elo"></small></div>
+    <button id="btn-search-cancel" class="btn ghost">Batalkan</button>
+  </div>
+</section>
+
+<!-- ====================== PRIVAT SERVER ====================== -->
+<section id="s-private" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Privat Server</h2><span class="sp"></span></header>
+  <div class="panel scroll">
+    <div class="tabs" id="pv-tabs"><button data-t="create" class="on">Buat Room</button><button data-t="join">Gabung</button></div>
+
+    <div id="pv-create">
+      <div id="pv-form">
+        <div class="group"><label>Warna kamu</label>
+          <div class="seg three" id="pv-color">
+            <button data-v="white"><img src="assets/p/wk.webp" alt=""><span>Putih</span></button>
+            <button data-v="random" class="on"><span class="rnd">?</span><span>Acak</span></button>
+            <button data-v="black"><img src="assets/p/bk.webp" alt=""><span>Hitam</span></button>
+          </div></div>
+        <div class="group"><label>Jenis permainan</label>
+          <div class="seg" id="pv-variant">
+            <button data-v="amazon" class="on"><img src="assets/p/wa.webp" alt=""><b>Catur Amazon</b><small>Menteri diganti Amazon</small></button>
+            <button data-v="standard"><img src="assets/p/wq.webp" alt=""><b>Catur Biasa</b><small>Aturan klasik, ada Menteri</small></button>
+          </div></div>
+        <div class="group"><label>Waktu tiap pemain</label><div class="tcards" id="pv-tc"></div><p class="tc-help" id="pv-tc-help"></p></div>
+        <button id="btn-pv-create" class="btn gold big">Buat Room</button>
+      </div>
+      <div id="pv-wait" class="hidden">
+        <p class="lead">Bagikan kode ini ke temanmu:</p>
+        <div class="code-box"><span id="pv-code">------</span></div>
+        <div class="row">
+          <button id="btn-pv-copy" class="btn">Salin kode</button>
+          <button id="btn-pv-share" class="btn">Bagikan link</button>
+        </div>
+        <div class="wait-line"><span class="spin"></span><span>Menunggu lawan bergabung…</span></div>
+        <button id="btn-pv-cancel" class="btn ghost">Tutup room</button>
+      </div>
+    </div>
+
+    <div id="pv-join" class="hidden">
+      <div class="group"><label for="pv-input">Kode undangan</label>
+        <input id="pv-input" class="input code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div>
+      <button id="btn-pv-join" class="btn gold big">Gabung Room</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== GAME ====================== -->
+<section id="s-game" class="screen game">
+  <header class="bar">
+    <button id="btn-game-back" class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="gtitle"><b id="g-mode">Latihan</b><small id="g-sub"></small></div>
+    <span id="g-net" class="net-pill small hidden"><i></i><span>Online</span></span>
+    <button id="btn-flip" class="icon-btn" aria-label="Putar papan"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </header>
+
+  <div class="game-grid">
+    <div class="board-col">
+      <div class="pbar" id="bar-top">
+        <div class="av"><img id="top-av" alt=""><i class="presence" id="top-presence"></i></div>
+        <div class="who"><b id="top-name">Lawan</b><small id="top-elo"></small><div class="caps" id="top-caps"></div></div>
+        <div class="clock" id="top-clock">10:00</div>
+      </div>
+
+      <div class="board-wrap" id="board-wrap">
+        <div class="board" id="board">
+          <div id="layer-hl" class="layer"></div>
+          <div id="layer-pc" class="layer"></div>
+          <div id="layer-fx" class="layer fxl"></div>
+          <div id="coords" class="coords"></div>
+        </div>
+        <div id="board-msg" class="board-msg hidden"></div>
+      </div>
+
+      <div class="pbar" id="bar-bot">
+        <div class="av"><img id="bot-av" alt=""><i class="presence on"></i></div>
+        <div class="who"><b id="bot-name">Kamu</b><small id="bot-elo"></small><div class="caps" id="bot-caps"></div></div>
+        <div class="clock" id="bot-clock">10:00</div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="status-line" id="status-line">Giliran putih</div>
+      <div class="hist-box">
+        <div class="hist-title"><span>Riwayat langkah</span><small id="hist-count">0</small></div>
+        <ol id="hist" class="hist"></ol>
+      </div>
+      <div class="actions" id="actions">
+        <button id="act-undo" class="act hidden"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span>Undo</span></button>
+        <button id="act-draw" class="act hidden"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Remis</span></button>
+        <button id="act-resign" class="act danger"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Menyerah</span></button>
+        <button id="act-chat" class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Chat</span><i id="chat-badge" class="badge hidden">0</i></button>
+        <button id="act-restart" class="act"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Restart</span></button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ====================== LEADERBOARD ====================== -->
+<section id="s-leader" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Leaderboard</h2><button id="btn-lb-refresh" class="icon-btn" aria-label="Muat ulang"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>
+  <div class="panel scroll">
+    <div id="lb-me" class="lb-me hidden"></div>
+    <div id="lb-list" class="lb"></div>
+    <p id="lb-empty" class="note hidden">Belum ada pemain di papan peringkat. Mainkan satu pertandingan Ranked untuk masuk!</p>
+  </div>
+</section>
+
+<!-- ====================== PROFIL ====================== -->
+<section id="s-profile" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Profil</h2><span class="sp"></span></header>
+  <div class="panel scroll">
+    <div class="prof-head"><div class="avatar-big"><img id="pf-avatar" alt=""></div>
+      <div class="elo-big"><small>ELO</small><b id="pf-elo">1200</b><span id="pf-rank">Belum berperingkat</span></div></div>
+    <div class="group"><label for="pf-name">Nama pemain</label><input id="pf-name" class="input" maxlength="16" autocomplete="off" placeholder="Nama kamu"></div>
+    <div class="group"><label>Avatar</label><div id="pf-avatars" class="avatars"></div></div>
+    <button id="btn-pf-save" class="btn gold">Simpan profil</button>
+    <div class="stats" id="pf-stats"></div>
+  </div>
+</section>
+
+<!-- ====================== ATURAN ====================== -->
+<section id="s-rules" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Aturan Amazon</h2><span class="sp"></span></header>
+  <div class="panel scroll rules">
+    <div class="rule-card">
+      <div class="rule-img"><img src="assets/p/wa.webp" alt="Amazon mode awal"><img src="assets/p/ba.webp" alt=""></div>
+      <h3>Mode Awal</h3>
+      <ul>
+        <li>Bergerak <b>diagonal</b> membentuk huruf X, maksimal <b>3 kotak</b>.</li>
+        <li><b>Tidak bisa melompati</b> bidak. Menangkap bidak lawan pertama di jalurnya.</li>
+        <li>Amazon menggantikan Queen di kotak d1 / d8.</li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <div class="rule-img"><img src="assets/p/we.webp" alt="Amazon evolusi"><img src="assets/p/be.webp" alt=""></div>
+      <h3>Mode Evolusi</h3>
+      <ul>
+        <li>Berhenti di <b>baris terakhir wilayah lawan</b> (rank 8 untuk putih, rank 1 untuk hitam) → berevolusi <b>permanen</b>.</li>
+        <li>Gerakan = <b>Queen</b> (lurus &amp; diagonal tanpa batas) + <b>Knight</b> (gerakan L, bisa melompat).</li>
+        <li>Amazon evolusi juga bisa memberi skak dan menangkap seperti Queen/Knight.</li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <h3>Aturan klasik</h3>
+      <ul>
+        <li>Rokade, en passant, promosi pion (Q/R/B/N), skak &amp; skakmat.</li>
+        <li>Seri: stalemate, pengulangan 3×, aturan 50 langkah, materi tidak cukup, atau kesepakatan.</li>
+        <li>Kalah jika waktu habis. Ranked memakai rating ELO.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== PENGATURAN ====================== -->
+<section id="s-settings" class="screen bg-lobby">
+  <header class="bar"><button class="icon-btn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Pengaturan</h2><span class="sp"></span></header>
+  <div class="panel scroll">
+    <label class="toggle"><span><b>Suara</b><small>Efek langkah, tangkapan, skak</small></span><input type="checkbox" id="set-sound"><i></i></label>
+    <label class="toggle"><span><b>Petunjuk langkah</b><small>Tampilkan kotak tujuan yang sah</small></span><input type="checkbox" id="set-hints"><i></i></label>
+    <label class="toggle"><span><b>Animasi &amp; efek</b><small>Matikan untuk perangkat lawas</small></span><input type="checkbox" id="set-anim"><i></i></label>
+    <label class="toggle"><span><b>Getar</b><small>Getaran saat skak (Android)</small></span><input type="checkbox" id="set-vib"><i></i></label>
+    <label class="toggle"><span><b>Intro "Menteri diganti Amazon"</b><small>Tampilkan saat game dibuka</small></span><input type="checkbox" id="set-intro"><i></i></label>
+    <p class="note" id="set-server"></p>
+  </div>
+</section>
+
+<!-- ====================== INTRO ====================== -->
+<div id="intro" class="intro hidden" role="dialog" aria-label="Aturan baru Rizchess">
+  <div class="intro-glow"></div>
+  <div class="intro-card">
+    <p class="eyebrow">Aturan baru</p>
+    <h2>Menteri diganti <span>Amazon</span></h2>
+    <div class="swap">
+      <figure class="old"><img src="assets/p/wq.webp" alt="Menteri (Queen)"><figcaption>Menteri<small>Queen</small></figcaption></figure>
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <figure class="new"><i class="ring"></i><img src="assets/p/wa.webp" alt="Amazon"><figcaption>Amazon<small>diagonal maks 3 kotak</small></figcaption></figure>
+    </div>
+    <ul>
+      <li>Di kotak <b>d1 / d8</b> kini berdiri Amazon, bukan Menteri.</li>
+      <li>Capai <b>baris terakhir lawan</b> untuk berevolusi permanen menjadi <b>Queen + Knight</b>.</li>
+    </ul>
+    <button id="btn-intro" class="btn gold big">Mulai Main</button>
+    <button id="btn-intro-never" class="link-btn" type="button">Jangan tampilkan lagi</button>
+  </div>
+</div>
+
+<!-- ====================== CHAT ====================== -->
+<div id="chat" class="chat hidden" role="dialog" aria-label="Chat">
+  <div class="chat-card">
+    <header><b>Chat</b><span id="chat-who"></span><button id="chat-close" class="icon-btn" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+    <div id="chat-log" class="chat-log"></div>
+    <div id="chat-typing" class="typing hidden"><i></i><i></i><i></i></div>
+    <div id="chat-chips" class="chips"></div>
+    <form id="chat-form" class="chat-form" autocomplete="off"><input id="chat-input" class="input" maxlength="140" placeholder="Tulis pesan…" enterkeyhint="send"><button class="btn gold" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12l16-8-6 16-3-7-7-1z" fill="currentColor"/></svg></button></form>
+  </div>
+</div>
+
+<!-- ====================== MODAL ====================== -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer onerror="window.__sbFail=1"></script>
+<script src="engine.js"></script>
+<script src="script.js" defer></script>
+</body>
+</html>
